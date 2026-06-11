@@ -7,7 +7,7 @@ between Nodus components (gateway, agents, channels). JSON codec with a
 `_type` discriminator for safe deserialization. No required external
 dependencies — pure stdlib.
 
-> **Status:** v0.1.0 — prepared, not yet published.
+> **Status:** v0.1.0 — published on [PyPI](https://pypi.org/project/nodus-protocol/).
 
 ---
 
