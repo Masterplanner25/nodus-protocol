@@ -15,10 +15,11 @@ language repo's `docs/ecosystem/README.md`):
   language repo's release gate (`C:\dev\Coding Language\tools\nodus_lang_dependents.json`)
   does not run this suite.
 - **Who uses it, so a wire-format change reaches them:**
-  - `nodus-gateway` imports `decode` inside `GatewayServer._handle_message` to parse every
-    inbound message, **without declaring the dependency** in its `pyproject.toml`.
-  - `nodus-sdk` lists `nodus-protocol>=0.1.0` as a required dependency (it does not
-    import it today).
+  - `nodus-gateway` parses every inbound message with `decode`. Since gateway 0.1.2
+    (2026-12-05) it declares `nodus-protocol>=0.1.0` and imports it at module level;
+    through 0.1.1 it was undeclared.
+  - `nodus-sdk` listed `nodus-protocol>=0.1.0` as a required dependency through 0.3.0
+    without importing it; its `main` dropped the dependency after 0.3.0 (nodus-sdk #15).
   - `C:\dev\claw` (repo `infinityclaw`) lists it as a dependency.
 
 ## Running and testing
@@ -38,19 +39,19 @@ you caused.
 
 ## Rules
 
-- **The code is the API; the README and the 0.1.0 CHANGELOG entry are not.** Checked
-  2026-12-05: the README says `is_compatible` checks the major version only, so
-  `is_compatible("1.1")` is `True`. The code checks membership in `_COMPATIBLE_VERSIONS`
-  (`{"1.0"}`), so it returns `False`. The CHANGELOG also documents
-  `EventEnvelope.timestamp` as a float epoch and `params` as optional; the code has a
-  UTC `datetime` and a required `params`. `CONTRIBUTING.md` repeats the major-version
-  claim. Read `messages.py` and `versions.py` before relying on either.
+- **The code is the API.** Until 2026-12-05 the README, `CONTRIBUTING.md` and the 0.1.0
+  CHANGELOG entry said `is_compatible` checks the major version only, so
+  `is_compatible("1.1")` would be `True`. The code checks membership in
+  `_COMPATIBLE_VERSIONS` (`{"1.0"}`), so it returns `False`; the docs now say so. The
+  CHANGELOG also documented `EventEnvelope.timestamp` as a float epoch and `params` as
+  optional; the code has a UTC `datetime` and a required `params`, now documented.
+  Read `messages.py` and `versions.py` before writing an example, and run any README
+  block you change.
 - **`encode` always writes `_type`, and `decode` routes on it**, raising `ValueError` on an
   unknown `_type` or malformed JSON (stated in `CONTRIBUTING.md`, and what nodus-gateway
   relies on: its server turns any `decode` failure into a `"Parse error"` response).
 - A field added to an envelope, or a change to `_type` values, is a wire change for
   nodus-gateway. Check `C:\dev\nodus-gateway\nodus_gateway\server.py` before making one.
-- `llms.txt` still says "v0.1.0 — prepared, not yet published". It is published.
 
 ## Version
 
@@ -67,7 +68,7 @@ package version; it also appears in `RequestEnvelope.protocol_version`'s default
 4. `python -m twine upload dist/nodus_protocol-X.Y.Z*` (account-scoped token in
    `~/.pypirc`). **Never write a token into any file in any repo.**
 5. Tag `vX.Y.Z` and create the GitHub release **only after** the upload succeeds. No tag
-   or GitHub release exists for 0.1.0, although the CHANGELOG links to one.
+   or GitHub release exists for 0.1.0; the CHANGELOG link points at PyPI.
 6. `pip install nodus-protocol==X.Y.Z` in a fresh venv to confirm. PyPI's JSON API and
    simple index lag for minutes after an upload; that is not a failed upload.
 

@@ -19,7 +19,8 @@ pytest tests/ -q
 - Python 3.11+
 - No required external dependencies (stdlib only)
 - `encode` must always add `_type`; `decode` must route on `_type`
-- `is_compatible` checks major version only
+- `is_compatible` checks membership in `_COMPATIBLE_VERSIONS` (`{"1.0"}`), not the
+  major version; accepting a new wire version means adding it there
 
 ## Submitting changes
 
