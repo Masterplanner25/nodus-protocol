@@ -7,10 +7,24 @@ name = "nodus-protocol"
 version = "0.2.0"
 description = "Typed control-plane message contracts: RequestEnvelope, ResponseEnvelope, EventEnvelope"
 authors = [{ name = "Shawn Knight" }]
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
+keywords = ["nodus", "protocol", "envelope", "json", "wire-format", "messaging"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
@@ -18,10 +32,15 @@ dev = ["pytest>=8.0"]
 [project.urls]
 Homepage = "https://github.com/Masterplanner25/nodus-protocol"
 Repository = "https://github.com/Masterplanner25/nodus-protocol"
+Changelog = "https://github.com/Masterplanner25/nodus-protocol/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Masterplanner25/nodus-protocol/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["nodus_protocol*"]
+
+[tool.setuptools.package-data]
+nodus_protocol = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -144,6 +144,60 @@ and `decode` accepted any version.
 
 ---
 
+## Wire format
+
+For code that does not use this package. A message is one JSON object, sent as
+UTF-8 text. `_type` says which envelope it is: `"request"`, `"response"` or
+`"event"`. The other keys are the envelope's fields, listed under
+[Envelopes](#envelopes). `encode` writes every field, including those that are
+`null`.
+
+```json
+{"_type": "request", "id": "req-001", "method": "agent.run", "params": {"objective": "hello"}, "idempotency_key": "req-001", "trace_id": null, "protocol_version": "1.0"}
+{"_type": "response", "id": "req-001", "ok": false, "result": null, "error": "no such method", "error_code": "method_not_found", "trace_id": null, "duration_ms": null}
+{"_type": "event", "event_type": "agent.block", "payload": {"n": 1}, "source": "agent-1", "correlation_id": "req-001", "trace_id": null, "timestamp": "2026-12-05T12:00:00+00:00"}
+```
+
+What a receiver using `decode` does with a message:
+
+- **Required keys.** A request needs `id`, `method` and `params`. A response needs
+  `id` and `ok`. An event needs `event_type` and `payload`. Any other field can be
+  left out, and gets its default.
+- **Unknown keys** are dropped. Every release so far, 0.1.0 included, does this.
+- **`protocol_version`** applies only to requests. A version outside the accepted
+  set (`"1.0"`) is refused, and a request that leaves it out is read as `"1.0"`.
+- **`idempotency_key`**, when missing or `null`, is set to `id`.
+- **`timestamp`** is an ISO 8601 string, in the form Python's `datetime.isoformat()`
+  writes. `encode` always writes one: the time the event was created, in UTC
+  (`+00:00`). An event received without a `timestamp` is given the receiver's
+  current time.
+- **Field types are not checked.** A sender that puts a list in `params` gets a
+  list back.
+
+## Compatibility
+
+Senders and receivers upgrade at different times, so judge a change by what an
+older peer does with it:
+
+| Change | Effect on peers that have not upgraded | Kind |
+|---|---|---|
+| New **optional** field, with a default | Older receivers drop it | Compatible: minor release |
+| New **required** field | Older senders leave it out, so newer receivers reject their messages | Breaking: new wire version |
+| Field removed or renamed, or its type changed | Older peers send or expect the old one | Breaking: new wire version |
+| New `_type` value | Older receivers reject it with `ValueError` | Breaking for older receivers |
+| New version added to `_COMPATIBLE_VERSIONS` | Older receivers still refuse the new version | Deliberate; it is how a wire version rolls out |
+
+A breaking change also needs a new `PROTOCOL_VERSION`, a CHANGELOG entry that
+says what older peers will do, and a check against
+[nodus-gateway](https://github.com/Masterplanner25/nodus-gateway), which parses
+every inbound message with `decode`.
+
+The package version (SemVer, in `pyproject.toml`) and the wire version
+(`PROTOCOL_VERSION`) change independently. A package release that changes
+neither the envelopes nor the accepted versions leaves the wire format alone.
+
+---
+
 ## Design
 
 - **No required dependencies.** Pure stdlib (`json`, `dataclasses`, `datetime`).
