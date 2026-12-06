@@ -6,8 +6,9 @@ Typed control-plane message contracts: `RequestEnvelope`, `ResponseEnvelope`,
 `EventEnvelope` (dataclasses in `nodus_protocol/messages.py`), a JSON codec that adds and
 routes on a `_type` discriminator (`encode` / `decode` in `codec.py`), and
 `PROTOCOL_VERSION` / `is_compatible` (`versions.py`). Pure stdlib, no required
-dependencies. Published to **PyPI** as `nodus-protocol` (0.1.0, then 0.2.0 on 2026-12-05, which made
-`decode` enforce `is_compatible`).
+dependencies. Published to **PyPI** as `nodus-protocol` (0.1.0; 0.2.0 on 2026-12-05, which made
+`decode` enforce `is_compatible`; 0.2.1 the same day, which made every `decode` failure
+a `ValueError` and shipped `py.typed`).
 
 It is a standalone package in the Nodus ecosystem (Tier 1, zero-dependency, in the
 language repo's `docs/ecosystem/README.md`):
