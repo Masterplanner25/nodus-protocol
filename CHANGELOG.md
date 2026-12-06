@@ -7,6 +7,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **`decode` refuses a request whose `protocol_version` is not accepted.** It raises
+  `ValueError("Unsupported protocol_version ...")` unless `is_compatible` accepts the
+  version (`{"1.0"}`). `is_compatible` was never called in 0.1.0, so a request for any
+  version was accepted. A request with no `protocol_version` is still read as
+  `PROTOCOL_VERSION`, and responses and events are unaffected. nodus-gateway turns the
+  error into its `"Parse error"` reply.
+- `RequestEnvelope.protocol_version` defaults to `PROTOCOL_VERSION` rather than a
+  second copy of the literal `"1.0"`.
+
 ---
 
 ## [0.1.0] — 2026-05-31
