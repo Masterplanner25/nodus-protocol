@@ -7,6 +7,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
 ### Changed
 
 - **`decode` refuses a request whose `protocol_version` is not accepted.** It raises
@@ -41,4 +43,5 @@ Initial release.
 - **13 tests** in `tests/test_messages.py`.
 - **No required dependencies** — pure stdlib.
 
+[0.2.0]: https://github.com/Masterplanner25/nodus-protocol/releases/tag/v0.2.0
 [0.1.0]: https://pypi.org/project/nodus-protocol/0.1.0/

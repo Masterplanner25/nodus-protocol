@@ -7,7 +7,7 @@ between Nodus components (gateway, agents, channels). JSON codec with a
 `_type` discriminator for safe deserialization. No required external
 dependencies — pure stdlib.
 
-> **Status:** v0.1.0 — published on [PyPI](https://pypi.org/project/nodus-protocol/).
+> **Status:** v0.2.0 — published on [PyPI](https://pypi.org/project/nodus-protocol/).
 
 ---
 
@@ -105,7 +105,7 @@ ValueError: Unknown envelope _type: 'nope'. Expected one of ['event', 'request',
 have. It raises `ValueError` on malformed JSON, an unknown or missing
 `_type`, an unparseable event `timestamp`, or a request whose
 `protocol_version` is not accepted (see Versioning). Other bad input surfaces as
-other exceptions in 0.1.0: JSON that is not an object (`"[1]"`, `"5"`) raises
+other exceptions (nodus-protocol#3, open): JSON that is not an object (`"[1]"`, `"5"`) raises
 `TypeError` or `AttributeError`, and a message missing a required field raises
 `TypeError`. Callers parsing untrusted input should catch `Exception`, as
 nodus-gateway does. `decode` does not check field types.
