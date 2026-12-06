@@ -31,8 +31,12 @@ cd C:\dev\nodus-protocol
 ```
 
 The language repo's `.venv` has this package installed editable from this checkout.
-**There is no CI in this repo** (no `.github/workflows/`): a local run is the only check
-before merge.
+**CI** (`.github/workflows/ci.yml`, since 2026-12-05) runs one job, `test`, on every push
+and PR. It installs on Python 3.11 (the floor) and runs pytest. It then builds the
+wheel and sdist, runs `twine check`, and imports the installed wheel from outside the
+checkout. `test` is the required status check on `main`, and the branch must be up to
+date with `main`. The protection applies to admins too. Renaming the job means changing
+the protection rule in the same change.
 
 Ruff is not configured here and `ruff check .` is not clean (unused imports in `codec.py`
 and the tests). It is not a gate in this repo; do not read its output as a regression
@@ -49,7 +53,7 @@ you caused.
   Read `messages.py` and `versions.py` before writing an example, and run any README
   block you change.
 - **`encode` always writes `_type`, and `decode` routes on it**, raising `ValueError` on an
-  unknown `_type`, malformed JSON, or a request `protocol_version` that `is_compatible`
+  unknown `_type`, malformed or non-object JSON, a missing required field (since #3), or a request `protocol_version` that `is_compatible`
   rejects (enforced in `decode` since 0.2.0; nothing called
   `is_compatible` before) (stated in `CONTRIBUTING.md`, and what nodus-gateway
   relies on: its server turns any `decode` failure into a `"Parse error"` response).
