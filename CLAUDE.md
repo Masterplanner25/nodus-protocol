@@ -6,7 +6,8 @@ Typed control-plane message contracts: `RequestEnvelope`, `ResponseEnvelope`,
 `EventEnvelope` (dataclasses in `nodus_protocol/messages.py`), a JSON codec that adds and
 routes on a `_type` discriminator (`encode` / `decode` in `codec.py`), and
 `PROTOCOL_VERSION` / `is_compatible` (`versions.py`). Pure stdlib, no required
-dependencies. Published to **PyPI** as `nodus-protocol` (0.1.0 is the only release).
+dependencies. Published to **PyPI** as `nodus-protocol` (0.1.0, then 0.2.0 on 2026-12-05, which made
+`decode` enforce `is_compatible`).
 
 It is a standalone package in the Nodus ecosystem (Tier 1, zero-dependency, in the
 language repo's `docs/ecosystem/README.md`):
@@ -49,7 +50,7 @@ you caused.
   block you change.
 - **`encode` always writes `_type`, and `decode` routes on it**, raising `ValueError` on an
   unknown `_type`, malformed JSON, or a request `protocol_version` that `is_compatible`
-  rejects (enforced in `decode` since the change after 0.1.0; nothing called
+  rejects (enforced in `decode` since 0.2.0; nothing called
   `is_compatible` before) (stated in `CONTRIBUTING.md`, and what nodus-gateway
   relies on: its server turns any `decode` failure into a `"Parse error"` response).
 - A field added to an envelope, or a change to `_type` values, is a wire change for
@@ -65,12 +66,13 @@ package version; it also appears in `RequestEnvelope.protocol_version`'s default
 
 1. `CHANGELOG.md` `[Unreleased]` → `[X.Y.Z] - date`; bump `pyproject.toml`.
 2. Run the suite. PR to `main` and merge it (`main` requires a PR).
-3. Clear `dist/` (it holds the 0.1.0 build), then from a clean tree:
+3. Build from a clean `git worktree` of the merged `main` into a scratch directory
+   (`dist/` is gitignored and holds the 0.1.0 build; leave it alone):
    `python -m build` → `python -m twine check dist/*`.
 4. `python -m twine upload dist/nodus_protocol-X.Y.Z*` (account-scoped token in
    `~/.pypirc`). **Never write a token into any file in any repo.**
-5. Tag `vX.Y.Z` and create the GitHub release **only after** the upload succeeds. No tag
-   or GitHub release exists for 0.1.0; the CHANGELOG link points at PyPI.
+5. Tag `vX.Y.Z` and create the GitHub release **only after** the upload succeeds. 0.1.0 has
+   no tag or GitHub release (its CHANGELOG link points at PyPI); 0.2.0 does.
 6. `pip install nodus-protocol==X.Y.Z` in a fresh venv to confirm. PyPI's JSON API and
    simple index lag for minutes after an upload; that is not a failed upload.
 
