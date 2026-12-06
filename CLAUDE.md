@@ -32,9 +32,11 @@ cd C:\dev\nodus-protocol
 
 The language repo's `.venv` has this package installed editable from this checkout.
 **CI** (`.github/workflows/ci.yml`, since 2026-12-05) runs one job, `test`, on every push
-and PR. It installs on Python 3.11 (the floor) and runs pytest. It then builds the
-wheel and sdist, runs `twine check`, and imports the installed wheel from outside the
-checkout. `test` is the required status check on `main`, and the branch must be up to
+and PR. It runs pytest on Python 3.11 (the floor), 3.12 and 3.13, the versions the
+classifiers in `pyproject.toml` list, so a new classifier needs a matching version in
+the job. Then, on 3.11, it builds the wheel and sdist, runs `twine check`, and imports
+the installed wheel from outside the checkout. That import also checks that the wheel
+ships `py.typed`. `test` is the required status check on `main`, and the branch must be up to
 date with `main`. The protection applies to admins too. Renaming the job means changing
 the protection rule in the same change.
 
