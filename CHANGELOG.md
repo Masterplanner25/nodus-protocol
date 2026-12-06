@@ -15,14 +15,19 @@ Initial release.
 
 ### Added
 
-- **`RequestEnvelope`** — inbound request. Fields: `id`, `method`, `params` (dict | None).
-- **`ResponseEnvelope`** — response. Fields: `id`, `ok`, `result` (any | None), `error` (str | None).
-- **`EventEnvelope`** — server-pushed event. Fields: `event_type`, `payload` (dict | None), `timestamp` (float, UTC epoch, auto-set).
+> Corrected 2026-12-05 against the published 0.1.0 wheel, whose sources are
+> identical to `main` at the time of correction. The entry as first written
+> gave `params` and `payload` as optional, `timestamp` as a float epoch, and
+> `is_compatible` as a major-version check; none of those shipped.
+
+- **`RequestEnvelope`** — inbound request. Fields: `id`, `method`, `params` (dict, required), `idempotency_key` (defaults to `id`), `trace_id`, `protocol_version` (default `"1.0"`).
+- **`ResponseEnvelope`** — response. Fields: `id`, `ok`, `result` (dict | None), `error`, `error_code`, `trace_id`, `duration_ms`.
+- **`EventEnvelope`** — server-pushed event. Fields: `event_type`, `payload` (dict, required), `source`, `correlation_id`, `trace_id`, `timestamp` (UTC `datetime`, auto-set; ISO 8601 on the wire).
 - **`encode(envelope)`** — JSON serialisation with `_type` discriminator field.
 - **`decode(raw)`** — JSON deserialisation routing on `_type`. Raises `ValueError` on unknown type or malformed JSON.
 - **`PROTOCOL_VERSION`** — `"1.0"`.
-- **`is_compatible(version)`** — True if major version matches.
+- **`is_compatible(version)`** — True if `version` is in the accepted set, `{"1.0"}`.
 - **13 tests** in `tests/test_messages.py`.
 - **No required dependencies** — pure stdlib.
 
-[0.1.0]: https://github.com/Masterplanner25/nodus-protocol/releases/tag/v0.1.0
+[0.1.0]: https://pypi.org/project/nodus-protocol/0.1.0/
