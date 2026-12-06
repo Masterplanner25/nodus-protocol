@@ -67,7 +67,7 @@ package version; it also appears in `RequestEnvelope.protocol_version`'s default
 1. `CHANGELOG.md` `[Unreleased]` → `[X.Y.Z] - date`; bump `pyproject.toml`.
 2. Run the suite. PR to `main` and merge it (`main` requires a PR).
 3. Build from a clean `git worktree` of the merged `main` into a scratch directory
-   (`dist/` is tracked and holds the 0.1.0 build; leave it alone):
+   (`dist/` is gitignored and holds the 0.1.0 build; leave it alone):
    `python -m build` → `python -m twine check dist/*`.
 4. `python -m twine upload dist/nodus_protocol-X.Y.Z*` (account-scoped token in
    `~/.pypirc`). **Never write a token into any file in any repo.**
