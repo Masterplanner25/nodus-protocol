@@ -21,6 +21,8 @@ pytest tests/ -q
 - `encode` must always add `_type`; `decode` must route on `_type`
 - `is_compatible` checks membership in `_COMPATIBLE_VERSIONS` (`{"1.0"}`), not the
   major version; accepting a new wire version means adding it there
+- `decode` refuses a request whose `protocol_version` `is_compatible` rejects; keep
+  that check in `decode`, the one place every receiver passes through
 
 ## Submitting changes
 

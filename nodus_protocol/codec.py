@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Any, Union
 
 from .messages import EventEnvelope, RequestEnvelope, ResponseEnvelope
+from .versions import _COMPATIBLE_VERSIONS, is_compatible
 
 _ENVELOPE_TYPES = {
     "request": RequestEnvelope,
@@ -47,7 +48,10 @@ def decode(
     """Deserialise a JSON string into the appropriate envelope type.
 
     Raises:
-        ValueError: If the JSON is malformed or the ``_type`` field is missing/unknown.
+        ValueError: If the JSON is malformed, the ``_type`` field is missing/unknown,
+            or a request's ``protocol_version`` is not one :func:`is_compatible`
+            accepts. A request with no ``protocol_version`` is read as the
+            default, :data:`PROTOCOL_VERSION`.
     """
     try:
         data = json.loads(raw)
@@ -65,6 +69,17 @@ def decode(
     if type_key == "event" and "timestamp" in data and isinstance(data["timestamp"], str):
         from datetime import timezone  # noqa: PLC0415
         data["timestamp"] = datetime.fromisoformat(data["timestamp"])
+
+    # A request names the wire version it was written for. One accepted here is
+    # one this implementation has been checked against; anything else is refused
+    # before it is routed, so no receiver has to remember to ask.
+    if type_key == "request" and "protocol_version" in data:
+        version = data["protocol_version"]
+        if not isinstance(version, str) or not is_compatible(version):
+            raise ValueError(
+                f"Unsupported protocol_version {version!r}; this implementation "
+                f"accepts {sorted(_COMPATIBLE_VERSIONS)}"
+            )
 
     import inspect  # noqa: PLC0415
     valid_fields = {p for p in inspect.signature(cls.__init__).parameters if p != "self"}

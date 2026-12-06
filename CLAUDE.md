@@ -48,7 +48,9 @@ you caused.
   Read `messages.py` and `versions.py` before writing an example, and run any README
   block you change.
 - **`encode` always writes `_type`, and `decode` routes on it**, raising `ValueError` on an
-  unknown `_type` or malformed JSON (stated in `CONTRIBUTING.md`, and what nodus-gateway
+  unknown `_type`, malformed JSON, or a request `protocol_version` that `is_compatible`
+  rejects (enforced in `decode` since the change after 0.1.0; nothing called
+  `is_compatible` before) (stated in `CONTRIBUTING.md`, and what nodus-gateway
   relies on: its server turns any `decode` failure into a `"Parse error"` response).
 - A field added to an envelope, or a change to `_type` values, is a wire change for
   nodus-gateway. Check `C:\dev\nodus-gateway\nodus_gateway\server.py` before making one.

@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Optional
 
+from .versions import PROTOCOL_VERSION
+
 
 @dataclass
 class RequestEnvelope:
@@ -25,7 +27,7 @@ class RequestEnvelope:
     params: dict[str, Any]
     idempotency_key: Optional[str] = None
     trace_id: Optional[str] = None
-    protocol_version: str = "1.0"
+    protocol_version: str = PROTOCOL_VERSION
 
     def __post_init__(self) -> None:
         if self.idempotency_key is None:

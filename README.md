@@ -103,7 +103,8 @@ ValueError: Unknown envelope _type: 'nope'. Expected one of ['event', 'request',
 
 `decode` routes on `_type` and ignores fields the target class does not
 have. It raises `ValueError` on malformed JSON, an unknown or missing
-`_type`, or an unparseable event `timestamp`. Other bad input surfaces as
+`_type`, an unparseable event `timestamp`, or a request whose
+`protocol_version` is not accepted (see Versioning). Other bad input surfaces as
 other exceptions in 0.1.0: JSON that is not an object (`"[1]"`, `"5"`) raises
 `TypeError` or `AttributeError`, and a message missing a required field raises
 `TypeError`. Callers parsing untrusted input should catch `Exception`, as
@@ -132,10 +133,15 @@ False
 ```
 
 `is_compatible` checks membership in an explicit set of accepted wire
-versions, which is `{"1.0"}` in 0.1.0; it does not compare major versions.
+versions, which is `{"1.0"}`; it does not compare major versions.
 `PROTOCOL_VERSION` is the wire version and is independent of the package
-version. Nothing in this package calls `is_compatible`: `decode` accepts any
-`protocol_version`, so checking it is up to the receiver.
+version.
+
+`decode` enforces it: a request whose `protocol_version` is not accepted raises
+`ValueError: Unsupported protocol_version '1.1'; this implementation accepts
+['1.0']`, and a request with no `protocol_version` is read as `PROTOCOL_VERSION`.
+Responses and events carry no version. In 0.1.0 nothing called `is_compatible`,
+and `decode` accepted any version.
 
 ---
 
