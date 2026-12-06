@@ -48,9 +48,9 @@ def decode(
     """Deserialise a JSON string into the appropriate envelope type.
 
     Raises:
-        ValueError: If the JSON is malformed, the ``_type`` field is missing/unknown,
-            or a request's ``protocol_version`` is not one :func:`is_compatible`
-            accepts. A request with no ``protocol_version`` is read as the
+        ValueError: If the JSON is malformed or is not an object, the ``_type``
+            field is missing/unknown, a required envelope field is missing, or a
+            request's ``protocol_version`` is not one :func:`is_compatible` accepts. A request with no ``protocol_version`` is read as the
             default, :data:`PROTOCOL_VERSION`.
     """
     try:
@@ -58,8 +58,13 @@ def decode(
     except json.JSONDecodeError as exc:
         raise ValueError(f"Cannot decode protocol message: {exc}") from exc
 
+    if not isinstance(data, dict):
+        raise ValueError(
+            f"Cannot decode protocol message: expected a JSON object, got {type(data).__name__}"
+        )
+
     type_key = data.pop("_type", None)
-    if type_key not in _ENVELOPE_TYPES:
+    if not isinstance(type_key, str) or type_key not in _ENVELOPE_TYPES:
         raise ValueError(
             f"Unknown envelope _type: {type_key!r}. Expected one of {sorted(_ENVELOPE_TYPES)}"
         )
@@ -82,8 +87,19 @@ def decode(
             )
 
     import inspect  # noqa: PLC0415
-    valid_fields = {p for p in inspect.signature(cls.__init__).parameters if p != "self"}
-    filtered = {k: v for k, v in data.items() if k in valid_fields}
+    params = {
+        name: p for name, p in inspect.signature(cls.__init__).parameters.items() if name != "self"
+    }
+    filtered = {k: v for k, v in data.items() if k in params}
+    missing = [
+        name for name, p in params.items()
+        if p.default is inspect.Parameter.empty and name not in filtered
+    ]
+    if missing:
+        raise ValueError(
+            f"Cannot decode {type_key} envelope: missing required field(s) "
+            + ", ".join(repr(m) for m in missing)
+        )
     return cls(**filtered)
 
 
