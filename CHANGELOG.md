@@ -7,6 +7,16 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`decode` raises `ValueError` for every malformed message, as documented**
+  (#3). JSON that is not an object (`[1]`, `5`, `"x"`, `null`) used to raise
+  `TypeError` or `AttributeError`. A non-string `_type` raised `TypeError`, and so
+  did a message missing a required envelope field. Now each raises `ValueError`, and
+  the missing-field error names the fields
+  (`missing required field(s) 'method', 'params'`). The wire format is unchanged.
+  nodus-gateway already caught `Exception` around `decode`, so it was not affected.
+
 ## [0.2.0] - 2026-12-05
 
 ### Changed

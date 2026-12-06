@@ -103,12 +103,11 @@ ValueError: Unknown envelope _type: 'nope'. Expected one of ['event', 'request',
 
 `decode` routes on `_type` and ignores fields the target class does not
 have. It raises `ValueError` on malformed JSON, an unknown or missing
-`_type`, an unparseable event `timestamp`, or a request whose
-`protocol_version` is not accepted (see Versioning). Other bad input surfaces as
-other exceptions (nodus-protocol#3, open): JSON that is not an object (`"[1]"`, `"5"`) raises
-`TypeError` or `AttributeError`, and a message missing a required field raises
-`TypeError`. Callers parsing untrusted input should catch `Exception`, as
-nodus-gateway does. `decode` does not check field types.
+`_type`, JSON that is not an object (`"[1]"`, `"5"`), a message missing a
+required field (the error names it), an unparseable event `timestamp`, or a
+request whose `protocol_version` is not accepted (see Versioning). Through 0.2.0,
+non-object JSON and missing fields raised `TypeError` or `AttributeError` instead
+(nodus-protocol#3). `decode` does not check field types: `"params": [1]` decodes.
 
 ---
 
